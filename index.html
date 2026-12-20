@@ -121,7 +121,7 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
 .list{display:flex;flex-direction:column;gap:var(--s-2)}
 .row{background:var(--surface);border:1px solid transparent;border-radius:var(--r-lg);box-shadow:var(--shadow);
   display:grid;grid-template-columns:1fr auto;column-gap:var(--s-3);row-gap:var(--s-2);padding:var(--s-4);
-  grid-template-areas:"name amt" "meta act" "note note" "own own" "memo memo"}
+  grid-template-areas:"name amt" "meta act" "note note" "tags tags" "own own" "memo memo"}
 .row.conflict{border-color:var(--bad);background:#fffbfb}
 .c-no{display:none}
 .c-name{grid-area:name;min-width:0;font-size:var(--t-lg);font-weight:700;line-height:1.3;letter-spacing:-.01em;word-break:keep-all}
@@ -164,6 +164,32 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
 .c-note .none{color:#c4cad1}
 .c-note.no-note{display:none}
 .c-own{grid-area:own}
+/* 태그: 각자 붙이는 분류 */
+.c-tags{grid-area:tags;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.tg{display:inline-flex;align-items:center;height:26px;padding:0 var(--s-2);border-radius:var(--r-full);font-size:var(--t-sm);font-weight:600;white-space:nowrap}
+.tg.mom{background:var(--mom-bg);color:var(--mom)} .tg.dad{background:var(--dad-bg);color:var(--dad)} .tg.me{background:var(--me-bg);color:var(--me)}
+.tg .x{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin:0 -4px 0 2px;border-radius:50%;font-size:15px;line-height:1;color:inherit;opacity:.6}
+.tg .x:hover{opacity:1;background:rgba(0,0,0,.06)}
+.tg-add{height:26px;padding:0 var(--s-2);border:1px dashed #c4cad1;border-radius:var(--r-full);font-size:var(--t-sm);font-weight:600;color:var(--ink-3)}
+.tg-add:hover{color:var(--ink);border-color:var(--ink-3)}
+.tag-edit{flex-basis:100%;display:flex;flex-direction:column;gap:var(--s-2);margin-top:2px}
+.tag-edit .tline{display:flex;gap:var(--s-2)}
+.tag-edit input{flex:1;min-width:0;height:36px;padding:0 var(--s-3);border:2px solid #8fb0f3;border-radius:var(--r-sm);font-size:var(--t-sm);outline:none}
+.tag-edit .btn{height:36px;font-size:var(--t-sm)}
+.tag-sugg{display:flex;flex-wrap:wrap;gap:6px}
+.tag-sugg button{height:28px;padding:0 10px;border:1px dashed #c4cad1;border-radius:var(--r-full);font-size:var(--t-sm);color:var(--ink-2);background:var(--surface)}
+.tag-sugg button:hover{border-style:solid;color:var(--ink)}
+.tagbar{display:flex;align-items:center;gap:6px;overflow-x:auto;margin-bottom:var(--s-3);scrollbar-width:none}
+.tagbar::-webkit-scrollbar{display:none}
+.tagbar .lbl{flex:none;font-size:var(--t-xs);font-weight:700;color:var(--ink-3);margin-right:2px}
+.tchip{flex:none;height:32px;padding:0 var(--s-3);border:1px solid var(--line);border-radius:var(--r-full);background:var(--surface);font-size:var(--t-sm);font-weight:600;color:var(--ink-2)}
+.tchip b{font-weight:600;color:var(--ink-3);margin-left:4px}
+.tchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tchip.on b{color:#c4cad1}
+.me-sel{height:var(--h-sm);padding:0 var(--s-2);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font-size:var(--t-sm);font-weight:600}
+.me-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2)}
+.me-pick button{height:64px;border-radius:var(--r-md);font-size:var(--t-lg);font-weight:800}
+.me-pick .mom{background:var(--mom-bg);color:var(--mom)} .me-pick .dad{background:var(--dad-bg);color:var(--dad)} .me-pick .me{background:var(--me-bg);color:var(--me)}
 .c-memo{grid-area:memo;display:grid;gap:var(--s-2);padding-top:var(--s-3);border-top:1px dashed var(--line)}
 
 /* segmented: 여러 개 동시 선택 가능 */
@@ -189,7 +215,7 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
     font-size:var(--t-xs);font-weight:700;color:var(--ink-3);letter-spacing:.02em}
   .thead .r{text-align:right}
   .row{grid-template-columns:var(--cols);column-gap:var(--s-4);row-gap:2px;padding:var(--s-3) var(--s-5);align-items:center;
-    grid-template-areas:"no name amt note own act" "no meta amt note own act" ". memo memo memo memo memo"}
+    grid-template-areas:"no name amt note own act" "no meta amt tags own act" ". memo memo memo memo memo"}
   .c-no{display:block;grid-area:no;font-size:var(--t-sm);color:var(--ink-3);font-variant-numeric:tabular-nums}
   .c-meta .no{display:none}
   .c-amt{align-self:center}
@@ -201,6 +227,8 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
   .seg button{font-size:var(--t-sm)}
   .c-act{align-self:center}
   .c-memo{grid-template-columns:repeat(3,1fr);margin-top:var(--s-2)}
+  .row .c-tags{padding-left:var(--s-2);align-self:start}
+  .row .c-note{align-self:end}
   .c-name{align-self:end}
   .c-meta{align-self:start}
 }
@@ -224,7 +252,7 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
 
 .srow{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:var(--s-4);
   display:grid;grid-template-columns:auto 1fr auto;column-gap:var(--s-3);row-gap:var(--s-1);align-items:center;
-  grid-template-areas:"chk name amt" "chk meta act" "x own own" "x more more"}
+  grid-template-areas:"chk name amt" "chk meta act" "x tags tags" "x own own" "x more more"}
 .srow .c-own{grid-area:own;margin-top:var(--s-2)}
 .srow.moved .c-name,.srow.moved .c-amt,.srow.moved .s-chk{opacity:.4}
 .badge.moved{background:var(--line-2);color:var(--ink-2)}
@@ -244,7 +272,7 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
 .repay input[data-f=repay_memo]{flex:1;min-width:200px}
 @media (min-width:960px){
   .srow{grid-template-columns:48px minmax(160px,1fr) 104px 240px 112px;column-gap:var(--s-4);padding:var(--s-3) var(--s-5);
-    grid-template-areas:"chk name amt own act" "chk meta amt own act" "x more more more more"}
+    grid-template-areas:"chk name amt own act" "chk meta amt own act" "x tags tags tags tags" "x more more more more"}
   .srow .c-amt,.srow .c-act,.srow .c-own{align-self:center}
   .srow .c-own{margin-top:0;height:40px}
   .srow .c-own button{font-size:var(--t-sm)}
@@ -297,7 +325,7 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
 <section id="app" class="hidden">
   <header id="hdr">
     <div class="wrap">
-      <div class="hrow"><h1>축의금 장부</h1><span id="status"></span></div>
+      <div class="hrow"><h1>축의금 장부</h1><span id="status"></span><select class="me-sel" id="meSel" aria-label="나는 누구"><option value="">나는?</option><option value="mom">나: 엄마</option><option value="dad">나: 아빠</option><option value="me">나: 태상</option></select></div>
       <nav class="tabs">
         <button data-tab="sort" class="on">분류하기</button>
         <button data-tab="sum">정리</button>
@@ -314,9 +342,10 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
         <button class="btn primary" id="addBtn"><svg class="i"><use href="#i-plus"/></svg>사람 추가</button>
       </div>
       <div class="chips" id="chips"></div>
+      <div class="tagbar" id="tagbar1"></div>
       <div class="progress" id="progress"></div>
       <div class="listbar" id="bar1"></div>
-      <div class="thead"><span>번호</span><span>이름 (눌러서 수정)</span><span class="r">금액</span><span>비고</span><span>누구 것? (눌러서 선택)</span><span></span></div>
+      <div class="thead"><span>번호</span><span>이름 (눌러서 수정)</span><span class="r">금액</span><span>비고 · 태그</span><span>누구 것? (눌러서 선택)</span><span></span></div>
       <div class="list" id="sortList"></div>
       <div id="pager1"></div>
     </div>
@@ -334,6 +363,7 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
         <label class="check"><input type="checkbox" id="unthanked">감사 인사 안 한 사람만</label>
         <button class="btn" id="csvBtn"><svg class="i"><use href="#i-down"/></svg>엑셀(CSV)</button>
       </div>
+      <div class="tagbar" id="tagbar2"></div>
       <div class="sumline" id="sumline"></div>
       <div class="listbar" id="bar2"></div>
       <div class="list" id="sumList"></div>
@@ -371,6 +401,15 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
   </form>
 </div>
 
+<!-- 나는 누구? -->
+<div class="modal hidden" id="meModal">
+  <div class="sheet">
+    <h2>누구세요?</h2>
+    <p style="margin:0 0 var(--s-4);color:var(--ink-2);font-size:var(--t-sm)">태그는 각자 따로 붙여요. 이 폰(컴퓨터)에서 한 번만 고르면 돼요.</p>
+    <div class="me-pick"><button class="mom" data-me="mom">엄마</button><button class="dad" data-me="dad">아빠</button><button class="me" data-me="me">태상</button></div>
+  </div>
+</div>
+
 <div id="toast" class="hidden"></div>
 
 <script>
@@ -383,7 +422,7 @@ const SUPABASE_KEY = 'sb_publishable_EeuRi3PQzsFv17uj0e-wpw_mxAA8zv4';
 
 const OWNERS = [['mom', '엄마'], ['dad', '아빠'], ['me', '태상']];
 const POLL_MS = 15000;
-const APP_VERSION = '2026-12-20.6'; // 배포할 때 version.txt 와 같이 올림
+const APP_VERSION = '2026-12-20.7'; // 배포할 때 version.txt 와 같이 올림
 const SIZES = [20, 50, 100, 0]; // 0 = 전체
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -401,10 +440,13 @@ let seq = 0, inflight = 0, lastError = '';
 let writeEpoch = 0;
 const savedSize = parseInt(localStorage.getItem('gift_ps') ?? '20', 10);
 const st = {
-  tab: 'sort', filter: 'all', page: '', q: '', who: 'mom', order: 'name', unthanked: false, q2: '',
+  tab: 'sort', filter: 'all', page: '', q: '', who: 'mom', order: 'name', unthanked: false, q2: '', tag: '', tag2: '',
   p1: 1, p2: 1, size: SIZES.includes(savedSize) ? savedSize : 20
 };
 const openMemo = new Set(), closedMemo = new Set(), openRepay = new Set();
+let ME = ['mom', 'dad', 'me'].includes(localStorage.getItem('gift_me')) ? localStorage.getItem('gift_me') : '';
+let openTag = null; // 태그 입력칸이 열린 줄 id
+let afterMe = null; // '누구세요?' 고른 뒤 할 일
 const photoCache = new Map();
 const sigs = new WeakMap();        // element -> rendered html
 let nameCount = new Map();
@@ -433,7 +475,47 @@ const isNone = r => ownerCount(r) === 0;
 const isDup = r => (nameCount.get(norm(r.name)) || 0) > 1;
 const pageLabel = p => /^\d+$/.test(p) ? p + '쪽' : p;
 const photoKey = p => /^\d+$/.test(p) ? 'p' + p : (p === '모바일' ? 'mobile' : '');
-const hay = r => [r.name, r.note, r.c_mom, r.c_dad, r.c_me, r.repay_memo].join(' ').toLowerCase();
+const hay = r => [r.name, r.note, r.c_mom, r.c_dad, r.c_me, r.repay_memo, r.t_mom, r.t_dad, r.t_me].join(' ').toLowerCase();
+const tagsOf = (r, k) => String(r['t_' + k] || '').split(',').map(t => t.trim()).filter(Boolean);
+const allTags = r => [...new Set(OWNERS.flatMap(([k]) => tagsOf(r, k)))];
+function tagCounts(list) {
+  const m = new Map();
+  for (const r of list) for (const t of allTags(r)) m.set(t, (m.get(t) || 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
+}
+function tagsHTML(r) {
+  const chips = OWNERS.flatMap(([k]) => tagsOf(r, k).map(t =>
+    `<span class="tg ${k}" title="${OWNERS.find(o => o[0] === k)[1]} 태그">#${esc(t)}${k === ME ? `<button class="x" data-act="tagdel" data-t="${esc(t)}" aria-label="${esc(t)} 태그 빼기">×</button>` : ''}</span>`)).join('');
+  let edit = '';
+  if (openTag === r.id) {
+    const mine = new Set(tagsOf(r, ME));
+    const pool = new Map();
+    for (const x of rows.values()) for (const t of tagsOf(x, ME)) pool.set(t, (pool.get(t) || 0) + 2);
+    for (const x of rows.values()) for (const [k] of OWNERS) if (k !== ME) for (const t of tagsOf(x, k)) pool.set(t, (pool.get(t) || 0) + 1);
+    const sugg = [...pool].filter(([t]) => !mine.has(t)).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => t);
+    edit = `<div class="tag-edit"><div class="tline"><input class="tag-input" enterkeyhint="done" placeholder="새 태그 입력 후 Enter" aria-label="태그"><button type="button" class="btn" data-act="tagdone">닫기</button></div>` +
+      (sugg.length ? `<div class="tag-sugg">${sugg.map(t => `<button type="button" data-act="tagpick" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : '') + '</div>';
+  }
+  return `<div class="c-tags">${chips}${openTag === r.id ? '' : '<button class="tg-add" data-act="tagadd">+ 태그</button>'}${edit}</div>`;
+}
+function tagbarHTML(list, cur, kind) {
+  const tc = tagCounts(list);
+  if (!tc.length && !cur) return '';
+  return '<span class="lbl">태그</span>' + [['', '전체', list.length], ...tc.map(([t, n]) => [t, '#' + t, n])]
+    .map(([t, l, n]) => `<button class="tchip${cur === t ? ' on' : ''}" data-tagf="${kind}" data-t="${esc(t)}">${esc(l)}<b class="num">${n}</b></button>`).join('');
+}
+function setTags(id, list) { setField(id, 't_' + ME, [...new Set(list)].join(',')); }
+function addTags(id, text) {
+  const r = rows.get(id); if (!r || !ME) return;
+  const add = String(text).split(',').map(t => t.trim().replace(/^#+/, '').slice(0, 20)).filter(Boolean);
+  if (!add.length) return;
+  setTags(id, [...tagsOf(r, ME), ...add]);
+}
+function needMe(then) {
+  if (ME) return true;
+  afterMe = then; $('#meModal').classList.remove('hidden'); return false;
+}
+function focusTagInput(id) { setTimeout(() => document.querySelector(`[data-id="${id}"] .tag-input`)?.focus(), 0); }
 const memoCount = r => [r.c_mom, r.c_dad, r.c_me].filter(Boolean).length;
 const memoOpen = r => memoCount(r) > 0 ? !closedMemo.has(r.id) : openMemo.has(r.id);
 function recount() {
@@ -558,6 +640,7 @@ function rowHTML(r) {
     <button class="btn ghost sm" data-act="edit">${icon('edit')}수정</button>
   </div>
   <div class="c-note${r.note ? '' : ' no-note'}"><span class="lbl">비고</span>${r.note ? esc(r.note) : '<span class="none">—</span>'}</div>
+  ${tagsHTML(r)}
   <div class="c-own seg" role="group" aria-label="누구 것">${OWNERS.map(([k, l]) => `<button class="${k}${r[k] ? ' on' : ''}" data-act="own" data-k="${k}" aria-pressed="${!!r[k]}"><svg class="i"><use href="#i-check"/></svg>${l}</button>`).join('')}</div>
   ${open ? `<div class="c-memo">${OWNERS.map(([k, l]) => `<label class="memo"><span class="tag ${k}">${l}</span><input data-f="c_${k}" value="${esc(r['c_' + k])}" placeholder="${l} 메모"></label>`).join('')}</div>` : ''}
 </article>`;
@@ -572,6 +655,7 @@ function sortRows() {
     if (st.filter === 'unsure' && !r.unsure) return false;
     if (st.filter === 'dup' && !isDup(r)) return false;
     if (st.filter === 'memo' && !memoCount(r)) return false;
+    if (st.tag && !allTags(r).includes(st.tag)) return false;
     if (q && !hay(r).includes(q)) return false;
     return true;
   });
@@ -587,6 +671,7 @@ function renderChips() {
     unsure: all.filter(r => r.unsure).length, dup: all.filter(isDup).length, memo: all.filter(memoCount).length
   };
   const defs = [['all', '전체'], ['none', '아직 안 정함'], ['conflict', '둘 이상 선택'], ['unsure', '글씨 확인'], ['dup', '같은 이름'], ['memo', '메모 있음']];
+  $('#tagbar1').innerHTML = tagbarHTML(all, st.tag, 1);
   $('#chips').innerHTML = defs.map(([k, l]) => `<button class="chip${st.filter === k ? ' on' : ''}" data-filter="${k}">${l}<b class="num">${c[k]}</b></button>`).join('');
   const done = all.length - c.none, pct = all.length ? Math.round(done / all.length * 100) : 0;
   $('#progress').innerHTML = `<span>분류 끝난 것 <b class="num">${done}</b> / <span class="num">${all.length}</span></span><span class="bar"><i style="width:${pct}%"></i></span>` +
@@ -618,6 +703,7 @@ function inWho(r, w) { return w === 'none' ? isNone(r) : !!r[w]; }
 
 function renderWho() {
   const all = [...rows.values()];
+  $('#tagbar2').innerHTML = tagbarHTML(all.filter(r => inWho(r, st.who)), st.tag2, 2);
   $('#who').innerHTML = [...OWNERS, ['none', '미정']].map(([k, l]) => {
     const list = all.filter(r => inWho(r, k));
     const tot = list.reduce((a, r) => a + (Number(r.amount) || 0), 0);
@@ -627,7 +713,7 @@ function renderWho() {
 
 function sumRows() {
   const q = st.q2.trim().toLowerCase();
-  let list = [...rows.values()].filter(r => inWho(r, st.who) && (!st.unthanked || !r.thanked) && (!q || hay(r).includes(q)));
+  let list = [...rows.values()].filter(r => inWho(r, st.who) && (!st.unthanked || !r.thanked) && (!q || hay(r).includes(q)) && (!st.tag2 || allTags(r).includes(st.tag2)));
   if (st.order === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'ko') || a.id - b.id);
   else if (st.order === 'amount') list.sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'ko'));
   else list.sort((a, b) => a.id - b.id);
@@ -650,6 +736,7 @@ function sumHTML(r) {
     ${r.unsure ? '<span class="badge warn">글씨 확인</span>' : ''}
     ${moved ? '<span class="badge moved">이 목록에서 빠짐</span>' : ''}
   </div>
+  ${tagsHTML(r)}
   <div class="c-own seg" role="group" aria-label="누구 것">${OWNERS.map(([k, l]) => `<button class="${k}${r[k] ? ' on' : ''}" data-act="own" data-k="${k}" aria-pressed="${!!r[k]}"><svg class="i"><use href="#i-check"/></svg>${l}</button>`).join('')}</div>
   <div class="c-act"><button class="btn ghost sm${ro ? ' on' : ''}" data-act="repay">${ro ? '닫기' : '갚음 기록'}</button></div>
   <div class="s-more">${memos ? `<div class="s-memos">${memos}</div>` : ''}${hasRepay && !ro ? `<div class="repay-txt">↩ 갚음 ${r.repay_amount != null ? won(r.repay_amount) + '원 ' : ''}${esc(r.repay_memo)}</div>` : ''}${ro ? `<div class="repay">
@@ -666,7 +753,7 @@ function renderSumline(list) {
   const conflict = st.who === 'none' ? 0 : list.filter(isConflict).length;
   $('#sumline').innerHTML = `<span class="who-l">${label}</span><span class="big">${won(tot)}원</span><span class="num">${list.length}명</span><span>감사 인사 <b class="num">${thanked}</b>/<span class="num">${list.length}</span></span>` +
     (conflict ? `<span style="color:var(--bad)">다른 사람과 겹친 ${conflict}건 포함</span>` : '') +
-    (st.unthanked || st.q2 ? '<span>(필터 적용 중)</span>' : '');
+    (st.unthanked || st.q2 || st.tag2 ? '<span>(필터 적용 중)</span>' : '');
 }
 
 function renderSum() {
@@ -780,8 +867,19 @@ function startInline(cell) {
 document.addEventListener('click', e => {
   const cell = e.target.closest('[data-edit]');
   if (cell && !e.target.closest('input')) { startInline(cell); return; }
-  const b = e.target.closest('[data-act],[data-filter],[data-who],[data-tab],[data-pager]');
+  const b = e.target.closest('[data-act],[data-filter],[data-who],[data-tab],[data-pager],[data-tagf],[data-me]');
   if (!b || b.disabled) return;
+  if (b.dataset.me) {
+    ME = b.dataset.me; localStorage.setItem('gift_me', ME); $('#meSel').value = ME;
+    $('#meModal').classList.add('hidden'); renderAll();
+    const go = afterMe; afterMe = null; if (go) go();
+    return;
+  }
+  if (b.dataset.tagf) {
+    if (b.dataset.tagf === '1') { st.tag = b.dataset.t; st.p1 = 1; renderSort(); }
+    else { st.tag2 = b.dataset.t; st.p2 = 1; renderSum(); }
+    return;
+  }
   if (b.dataset.tab) {
     st.tab = b.dataset.tab;
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
@@ -807,6 +905,16 @@ document.addEventListener('click', e => {
       break;
     }
     case 'photo': openPhoto(r); break;
+    case 'tagadd':
+      if (!needMe(() => { openTag = id; patchOne(id); focusTagInput(id); })) break;
+      openTag = id; patchOne(id); focusTagInput(id); break;
+    case 'tagpick': addTags(id, b.dataset.t); patchOne(id); focusTagInput(id); break;
+    case 'tagdone': {
+      const inp = document.querySelector(`[data-id="${id}"] .tag-input`);
+      if (inp && inp.value.trim()) addTags(id, inp.value);
+      openTag = null; patchOne(id); break;
+    }
+    case 'tagdel': setTags(id, tagsOf(r, ME).filter(t => t !== b.dataset.t)); patchOne(id); break;
     case 'edit': openEdit(r); break;
     case 'repay':
       openRepay.has(id) ? openRepay.delete(id) : openRepay.add(id);
@@ -840,6 +948,26 @@ document.addEventListener('focusout', e => {
   setTimeout(() => { if (!card.isConnected || !card.contains(document.activeElement)) patchOne(id); }, 0);
 });
 
+// 태그 입력칸: Enter = 추가(칸은 열린 채로), Esc = 닫기, 다른 데 누르면 입력한 것 추가하고 닫기
+document.addEventListener('keydown', e => {
+  const inp = e.target.closest && e.target.closest('.tag-input'); if (!inp) return;
+  const id = rowIdOf(inp);
+  if (e.key === 'Enter') { e.preventDefault(); if (inp.value.trim()) { addTags(id, inp.value); patchOne(id); focusTagInput(id); } else { openTag = null; patchOne(id); } }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openTag = null; patchOne(id); }
+}, true);
+for (const ev of ['pointerdown', 'mousedown']) document.addEventListener(ev, e => { if (e.target.closest('.tag-sugg button, .tag-edit .btn, .tg .x')) e.preventDefault(); });
+document.addEventListener('focusout', e => {
+  const inp = e.target.closest && e.target.closest('.tag-input'); if (!inp) return;
+  const id = rowIdOf(inp), box = inp.closest('.c-tags');
+  setTimeout(() => {
+    if (!box.isConnected || box.contains(document.activeElement)) return; // 다시 그려진 경우는 무시
+    if (openTag !== id) return;
+    if (inp.value.trim()) addTags(id, inp.value);
+    openTag = null; patchOne(id);
+  }, 150);
+});
+$('#meSel').value = ME;
+$('#meSel').addEventListener('change', e => { ME = e.target.value; ME ? localStorage.setItem('gift_me', ME) : localStorage.removeItem('gift_me'); renderAll(); });
 $('#q1').addEventListener('input', e => { st.q = e.target.value; st.p1 = 1; renderSort(); });
 $('#q2').addEventListener('input', e => { st.q2 = e.target.value; st.p2 = 1; renderSum(); });
 $('#pageSel').addEventListener('change', e => { st.page = e.target.value; st.p1 = 1; renderSort(); });
@@ -938,10 +1066,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(
 function downloadCsv() {
   const list = sumRows();
   const label = st.who === 'none' ? '미정' : OWNERS.find(([k]) => k === st.who)[1];
-  const head = ['번호', '쪽', '이름', '금액(만원)', '비고', '분류', '감사인사', '갚은금액(만원)', '갚은메모', '엄마메모', '아빠메모', '태상메모'];
+  const head = ['번호', '쪽', '이름', '금액(만원)', '비고', '분류', '감사인사', '갚은금액(만원)', '갚은메모', '엄마메모', '아빠메모', '태상메모', '엄마태그', '아빠태그', '태상태그'];
   const cell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const lines = [head, ...list.map(r => [r.id, pageLabel(r.page), r.name, r.amount, r.note,
-    OWNERS.filter(([k]) => r[k]).map(([, l]) => l).join('+') || '미정', r.thanked ? 'O' : '', r.repay_amount ?? '', r.repay_memo, r.c_mom, r.c_dad, r.c_me])];
+    OWNERS.filter(([k]) => r[k]).map(([, l]) => l).join('+') || '미정', r.thanked ? 'O' : '', r.repay_amount ?? '', r.repay_memo, r.c_mom, r.c_dad, r.c_me, r.t_mom, r.t_dad, r.t_me])];
   const csv = '\uFEFF' + lines.map(l => l.map(cell).join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
