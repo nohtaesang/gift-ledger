@@ -224,7 +224,10 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
 
 .srow{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:var(--s-4);
   display:grid;grid-template-columns:auto 1fr auto;column-gap:var(--s-3);row-gap:var(--s-1);align-items:center;
-  grid-template-areas:"chk name amt" "chk meta act" "x more more"}
+  grid-template-areas:"chk name amt" "chk meta act" "x own own" "x more more"}
+.srow .c-own{grid-area:own;margin-top:var(--s-2)}
+.srow.moved .c-name,.srow.moved .c-amt,.srow.moved .s-chk{opacity:.4}
+.badge.moved{background:var(--line-2);color:var(--ink-2)}
 .srow.done .c-name,.srow.done .c-amt{color:var(--ink-3)}
 .s-chk{grid-area:chk;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--t-xs);color:var(--ink-3);align-self:center}
 .s-chk input{width:24px;height:24px;accent-color:var(--me);margin:0}
@@ -240,9 +243,11 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
 .repay input[type=number]{width:96px}
 .repay input[data-f=repay_memo]{flex:1;min-width:200px}
 @media (min-width:960px){
-  .srow{grid-template-columns:48px minmax(160px,1fr) 104px 128px;column-gap:var(--s-4);padding:var(--s-3) var(--s-5);
-    grid-template-areas:"chk name amt act" "chk meta amt act" "x more more more"}
-  .srow .c-amt,.srow .c-act{align-self:center}
+  .srow{grid-template-columns:48px minmax(160px,1fr) 104px 240px 112px;column-gap:var(--s-4);padding:var(--s-3) var(--s-5);
+    grid-template-areas:"chk name amt own act" "chk meta amt own act" "x more more more more"}
+  .srow .c-amt,.srow .c-act,.srow .c-own{align-self:center}
+  .srow .c-own{margin-top:0;height:40px}
+  .srow .c-own button{font-size:var(--t-sm)}
 }
 
 /* ---------- modal ---------- */
@@ -633,15 +638,18 @@ function sumHTML(r) {
   const others = OWNERS.filter(([k]) => r[k] && k !== st.who).map(([, l]) => l);
   const ro = openRepay.has(r.id);
   const hasRepay = r.repay_amount != null || r.repay_memo;
-  return `<div class="srow${r.thanked ? ' done' : ''}" data-id="${r.id}">
+  const moved = !inWho(r, st.who);
+  return `<div class="srow${r.thanked ? ' done' : ''}${moved ? ' moved' : ''}" data-id="${r.id}">
   <label class="s-chk"><input type="checkbox" data-f="thanked"${r.thanked ? ' checked' : ''}><span>감사</span></label>
   <div class="c-name" data-edit="name" title="눌러서 이름 고치기">${esc(r.name)}</div>
   <div class="c-amt" data-edit="amount" title="눌러서 금액 고치기">${amtHTML(r.amount)}</div>
   <div class="c-meta">
     <span class="num">#${r.id}</span><span>${esc(pageLabel(r.page))}</span>${r.note ? `<span>${esc(r.note)}</span>` : ''}
-    ${st.who !== 'none' && others.length ? `<span class="badge bad">${others.join('·')}도 선택</span>` : ''}
+    ${!moved && st.who !== 'none' && others.length ? `<span class="badge bad">${others.join('·')}도 선택</span>` : ''}
     ${r.unsure ? '<span class="badge warn">글씨 확인</span>' : ''}
+    ${moved ? '<span class="badge moved">이 목록에서 빠짐</span>' : ''}
   </div>
+  <div class="c-own seg" role="group" aria-label="누구 것">${OWNERS.map(([k, l]) => `<button class="${k}${r[k] ? ' on' : ''}" data-act="own" data-k="${k}" aria-pressed="${!!r[k]}"><svg class="i"><use href="#i-check"/></svg>${l}</button>`).join('')}</div>
   <div class="c-act"><button class="btn ghost sm${ro ? ' on' : ''}" data-act="repay">${ro ? '닫기' : '갚음 기록'}</button></div>
   <div class="s-more">${memos ? `<div class="s-memos">${memos}</div>` : ''}${hasRepay && !ro ? `<div class="repay-txt">↩ 갚음 ${r.repay_amount != null ? won(r.repay_amount) + '원 ' : ''}${esc(r.repay_memo)}</div>` : ''}${ro ? `<div class="repay">
       <label>갚은 금액 <input type="number" inputmode="numeric" min="0" data-f="repay_amount" value="${r.repay_amount ?? ''}"> 만원</label>
