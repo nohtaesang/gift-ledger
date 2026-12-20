@@ -127,6 +127,14 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
 .c-name{grid-area:name;min-width:0;font-size:var(--t-lg);font-weight:700;line-height:1.3;letter-spacing:-.01em;word-break:keep-all}
 .c-amt{grid-area:amt;font-size:var(--t-lg);font-weight:800;line-height:1.3;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .c-amt small{font-size:var(--t-sm);font-weight:600;color:var(--ink-2);margin-left:2px}
+/* 눌러서 바로 고치기 */
+[data-edit]{cursor:text;border-radius:var(--r-sm);margin:0 calc(-1 * var(--s-1));padding:0 var(--s-1)}
+[data-edit]:hover{background:var(--line-2);box-shadow:inset 0 -2px 0 var(--line)}
+[data-edit].editing{background:none;box-shadow:none;padding:0;margin:0}
+.inline-edit{width:100%;height:36px;padding:0 var(--s-2);border:2px solid #8fb0f3;border-radius:var(--r-sm);background:#fff;
+  font:inherit;color:var(--ink);outline:none}
+.c-amt .inline-edit{width:96px;text-align:right}
+.edit-hint{display:block;font-size:var(--t-xs);font-weight:500;color:var(--ink-3);margin-top:2px;letter-spacing:0}
 .c-meta{grid-area:meta;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-2);font-size:var(--t-sm);color:var(--ink-3);min-width:0}
 .c-meta .no{font-variant-numeric:tabular-nums}
 .photo{display:inline-flex;align-items:center;gap:var(--s-1);height:26px;padding:0 var(--s-2);border-radius:var(--r-sm);border:1px solid var(--line);color:var(--ink-2);font-size:var(--t-sm);font-weight:600}
@@ -285,7 +293,7 @@ main.wrap{padding-top:var(--s-5);padding-bottom:var(--s-8)}
       <div class="chips" id="chips"></div>
       <div class="progress" id="progress"></div>
       <div class="listbar" id="bar1"></div>
-      <div class="thead"><span>번호</span><span>이름</span><span class="r">금액</span><span>비고</span><span>누구 것? (눌러서 선택)</span><span></span></div>
+      <div class="thead"><span>번호</span><span>이름 (눌러서 수정)</span><span class="r">금액</span><span>비고</span><span>누구 것? (눌러서 선택)</span><span></span></div>
       <div class="list" id="sortList"></div>
       <div id="pager1"></div>
     </div>
@@ -508,8 +516,8 @@ function rowHTML(r) {
   const pk = photoKey(r.page);
   return `<article class="row${n > 1 ? ' conflict' : ''}" data-id="${r.id}">
   <div class="c-no">${r.id}</div>
-  <div class="c-name">${esc(r.name)}</div>
-  <div class="c-amt">${amtHTML(r.amount)}</div>
+  <div class="c-name" data-edit="name" title="눌러서 이름 고치기">${esc(r.name)}</div>
+  <div class="c-amt" data-edit="amount" title="눌러서 금액 고치기">${amtHTML(r.amount)}</div>
   <div class="c-meta">
     <span class="no">#${r.id}</span>
     ${pk ? `<button class="photo" data-act="photo" title="원본 사진 보기">${icon('cam')}${esc(pageLabel(r.page))}</button>` : `<span class="photo off">${esc(pageLabel(r.page))}</span>`}
@@ -605,8 +613,8 @@ function sumHTML(r) {
   const hasRepay = r.repay_amount != null || r.repay_memo;
   return `<div class="srow${r.thanked ? ' done' : ''}" data-id="${r.id}">
   <label class="s-chk"><input type="checkbox" data-f="thanked"${r.thanked ? ' checked' : ''}><span>감사</span></label>
-  <div class="c-name">${esc(r.name)}</div>
-  <div class="c-amt">${amtHTML(r.amount)}</div>
+  <div class="c-name" data-edit="name" title="눌러서 이름 고치기">${esc(r.name)}</div>
+  <div class="c-amt" data-edit="amount" title="눌러서 금액 고치기">${amtHTML(r.amount)}</div>
   <div class="c-meta">
     <span class="num">#${r.id}</span><span>${esc(pageLabel(r.page))}</span>${r.note ? `<span>${esc(r.note)}</span>` : ''}
     ${st.who !== 'none' && others.length ? `<span class="badge bad">${others.join('·')}도 선택</span>` : ''}
@@ -690,7 +698,51 @@ function scrollToList(id) {
   if (scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
 }
 
+/* ---------------- 이름·금액 바로 고치기 ----------------
+   이름(또는 금액)을 누르면 입력칸으로 바뀌어요.
+   Enter = 저장, Esc = 취소, Tab = 저장하고 다음 사람으로 (Shift+Tab 이전) */
+function startInline(cell) {
+  if (cell.classList.contains('editing')) return;
+  const id = rowIdOf(cell), r = rows.get(id); if (!r) return;
+  const f = cell.dataset.edit;
+  cell.classList.add('editing');
+  cell.innerHTML = `<input class="inline-edit" ${f === 'amount' ? 'type="number" inputmode="numeric" min="0"' : 'type="text"'} value="${esc(r[f])}" aria-label="${f === 'name' ? '이름' : '금액(만원)'}">` +
+    (f === 'name' ? '<span class="edit-hint">Enter 저장 · Tab 다음 사람 · Esc 취소</span>' : '');
+  const inp = cell.querySelector('input');
+  inp.focus(); inp.select();
+  let done = false;
+  const finish = (save, move) => {
+    if (done) return; done = true;
+    if (save) {
+      const raw = inp.value.trim();
+      const v = f === 'amount' ? parseInt(raw, 10) : raw;
+      if (f === 'amount' ? (Number.isFinite(v) && v >= 0 && v !== r.amount) : (v && v !== r.name)) {
+        setField(id, f, v);
+        if (f === 'name') recount();
+        toast(f === 'name' ? `이름을 "${v}"(으)로 고쳤어요` : `금액을 ${won(v)}원으로 고쳤어요`, 1600);
+      }
+    }
+    const box = cell.closest('.list');
+    patchOne(id);
+    if (move) {
+      const cards = [...box.querySelectorAll('[data-id]')];
+      const i = cards.findIndex(c => +c.dataset.id === id);
+      const next = cards[i + move];
+      const nextCell = next && next.querySelector(`[data-edit="${f}"]`);
+      if (nextCell) { nextCell.scrollIntoView({ block: 'nearest' }); startInline(nextCell); }
+    }
+  };
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true, 0); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false, 0); }
+    else if (e.key === 'Tab') { e.preventDefault(); finish(true, e.shiftKey ? -1 : 1); }
+  });
+  inp.addEventListener('blur', () => setTimeout(() => finish(true, 0), 0));
+}
+
 document.addEventListener('click', e => {
+  const cell = e.target.closest('[data-edit]');
+  if (cell && !e.target.closest('input')) { startInline(cell); return; }
   const b = e.target.closest('[data-act],[data-filter],[data-who],[data-tab],[data-pager]');
   if (!b || b.disabled) return;
   if (b.dataset.tab) {
