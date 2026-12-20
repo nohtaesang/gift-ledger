@@ -373,6 +373,8 @@ const rows = new Map();            // id -> row
 const pending = new Map();         // "id:field" -> seq (local edits not yet confirmed)
 const timers = new Map();          // "id:field" -> debounce timer
 let seq = 0, inflight = 0, lastError = '';
+// 저장할 때마다 올라가는 번호. 저장 전에 출발한 새로고침 응답은 버려서 옛 값이 덮어쓰지 않게 함
+let writeEpoch = 0;
 const savedSize = parseInt(localStorage.getItem('gift_ps') ?? '20', 10);
 const st = {
   tab: 'sort', filter: 'all', page: '', q: '', who: 'mom', order: 'name', unthanked: false, q2: '',
@@ -439,9 +441,11 @@ function merge(list) {
 }
 
 async function refresh(full) {
+  const ep = writeEpoch;
   try {
     const res = await rpc('list_gifts', { pw: PW });
     if (!res.ok) { authFail(res.error); return false; }
+    if (ep !== writeEpoch || inflight) { setTimeout(() => refresh(full), 1000); return true; }
     merge(res.rows);
     lastError = '';
     full ? renderAll() : patchAll();
@@ -471,7 +475,7 @@ function flush(id, f) {
   send(id, { [f]: r[f] }, key, pending.get(key));
 }
 async function send(id, patch, key, my) {
-  inflight++; setStatus();
+  writeEpoch++; inflight++; setStatus();
   try {
     const res = await rpc('update_gift', { pw: PW, gid: id, patch });
     if (!res.ok) { if (!authFail(res.error)) toast('저장 실패: ' + res.error); return; }
@@ -480,7 +484,7 @@ async function send(id, patch, key, my) {
   } catch (e) {
     lastError = '저장 실패 · 다시 시도 중';
     setTimeout(() => { if (pending.get(key) === my) send(id, patch, key, my); }, 5000);
-  } finally { inflight--; setStatus(); }
+  } finally { writeEpoch++; inflight--; setStatus(); }
 }
 
 /* ---------------- pagination ---------------- */
@@ -853,6 +857,7 @@ $('#editForm').addEventListener('submit', async e => {
   const name = $('#edName').value.trim(), amount = parseInt($('#edAmount').value, 10) || 0;
   const page = $('#edPage').value.trim() || '추가', note = $('#edNote').value.trim(), unsure = $('#edUnsure').checked;
   if (!name) return;
+  writeEpoch++;
   try {
     if (editing === 'new') {
       const res = await rpc('add_gift', { pw: PW, pg: page, nm: name, amt: amount, nt: note });
@@ -864,17 +869,22 @@ $('#editForm').addEventListener('submit', async e => {
     } else {
       const res = await rpc('update_gift', { pw: PW, gid: editing, patch: { name, amount, page, note, unsure } });
       if (!res.ok) { authFail(res.error) || toast('저장 실패'); return; }
+      const r = rows.get(editing); if (r) Object.assign(r, { name, amount, page, note, unsure });
+      recount();
       toast('수정했어요');
     }
-    closeModals();
+    writeEpoch++;
+    closeModals(); renderAll();
     await refresh(true);
-  } catch { toast('인터넷 연결을 확인해주세요'); }
+  } catch { writeEpoch++; toast('인터넷 연결을 확인해주세요'); }
 });
 $('#edDelete').addEventListener('click', async () => {
   const r = rows.get(editing); if (!r) return;
   if (!confirm(`${r.name} ${won(r.amount)}원 줄을 정말 지울까요?\n지우면 되돌릴 수 없어요.`)) return;
+  writeEpoch++;
   try {
     const res = await rpc('delete_gift', { pw: PW, gid: r.id });
+    writeEpoch++;
     if (!res.ok) { authFail(res.error) || toast('삭제 실패'); return; }
     toast('지웠어요'); closeModals(); await refresh(true);
   } catch { toast('인터넷 연결을 확인해주세요'); }
