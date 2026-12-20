@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>축의금 장부</title>
+<style>
+:root{
+  --mom:#d4386a; --mom-bg:#fde7ee;
+  --dad:#2563d6; --dad-bg:#e4edff;
+  --me:#11875a;  --me-bg:#dcf4e8;
+  --bad:#d93025; --bad-bg:#fdecea;
+  --warn:#9a6700; --warn-bg:#fff4d6;
+  --ink:#1d1d1f; --sub:#6e6e73; --line:#e3e3e8; --bg:#f4f4f7; --card:#fff;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.sub{color:var(--sub)}
+.hidden{display:none!important}
+
+/* ---------- login ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+#login form{background:var(--card);border-radius:18px;padding:28px 24px;width:100%;max-width:360px;box-shadow:0 2px 16px rgba(0,0,0,.06)}
+#login h1{font-size:24px;margin:0 0 6px}
+#login p{margin:0 0 18px;color:var(--sub)}
+#login input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;font-size:18px}
+#login button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-size:17px;font-weight:600}
+#login .err{color:var(--bad);min-height:1.4em;margin-top:10px;font-size:15px}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;background:rgba(244,244,247,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1280px;margin:0 auto;padding:10px 14px 0}
+.hrow{display:flex;align-items:center;gap:10px}
+.hrow h1{font-size:19px;margin:0;flex:1}
+#status{font-size:13px;color:var(--sub);white-space:nowrap}
+#status.err{color:var(--bad)}
+.tabs{display:flex;gap:4px;margin-top:8px}
+.tabs button{flex:1;max-width:220px;padding:10px 8px;border:0;background:none;border-bottom:3px solid transparent;font-size:16px;font-weight:600;color:var(--sub)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+
+main{max-width:1280px;margin:0 auto;padding:12px 14px 80px}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.search{flex:1 1 220px;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+select{padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:15px;white-space:nowrap}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip b{font-weight:700;margin-left:2px}
+.progress{font-size:14px;color:var(--sub);margin:0 0 10px}
+.progress b{color:var(--ink)}
+.empty{padding:40px 10px;text-align:center;color:var(--sub)}
+
+/* ---------- classify cards ---------- */
+.list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:2px solid transparent;border-radius:16px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card.conflict{border-color:var(--bad);background:#fffafa}
+.c-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.no{font-size:13px;color:var(--sub);min-width:26px}
+.pg{padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fafafa;font-size:14px}
+.pg.off{border-style:dashed;color:var(--sub);cursor:default}
+.badge{font-size:13px;padding:3px 8px;border-radius:999px;font-weight:600}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.dup{background:#efe7ff;color:#6b3fd1}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.badge.none{background:#eee;color:var(--sub)}
+.icon{margin-left:auto;border:0;background:none;font-size:18px;padding:4px 6px;border-radius:8px}
+.icon:hover{background:#f0f0f2}
+.c-name{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.c-name b{font-size:21px}
+.amt{font-size:18px;font-weight:700;color:#333}
+.c-note{margin-top:4px;font-size:16px;color:#333;word-break:keep-all}
+.c-note .lbl{display:inline-block;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:6px;vertical-align:1px}
+.owners{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.own{padding:11px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:17px;font-weight:700;color:var(--sub)}
+.own.mom.on{background:var(--mom-bg);border-color:var(--mom);color:var(--mom)}
+.own.dad.on{background:var(--dad-bg);border-color:var(--dad);color:var(--dad)}
+.own.me.on {background:var(--me-bg);border-color:var(--me);color:var(--me)}
+.own.on::before{content:"✓ "}
+.memos{margin-top:8px}
+.memo-toggle{border:0;background:none;color:var(--sub);font-size:15px;padding:4px 0}
+.memo-fields{display:none;flex-direction:column;gap:6px;margin-top:4px}
+.memos.open .memo-toggle{display:none}
+.memos.open .memo-fields{display:flex}
+.memo{display:flex;align-items:center;gap:8px}
+.memo span{flex:none;width:38px;font-size:13px;font-weight:700;text-align:center;border-radius:6px;padding:3px 0}
+.memo.mom span{background:var(--mom-bg);color:var(--mom)}
+.memo.dad span{background:var(--dad-bg);color:var(--dad)}
+.memo.me span{background:var(--me-bg);color:var(--me)}
+.memo input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.add-btn{margin-top:14px;width:100%;padding:13px;border:2px dashed var(--line);border-radius:14px;background:none;color:var(--sub);font-size:16px}
+.thead{display:none}
+
+/* wide screens: table-like rows */
+@media (min-width:1000px){
+  .thead{display:grid;position:sticky;top:96px;z-index:5;background:var(--bg);padding:6px 14px;font-size:13px;color:var(--sub);font-weight:600}
+  .thead,.card{grid-template-columns:118px 140px minmax(110px,1fr) 250px minmax(210px,1.2fr);gap:12px;align-items:center}
+  .card{display:grid;padding:10px 14px}
+  .c-top{flex-direction:row}
+  .icon{margin-left:0}
+  .c-name{margin:0;flex-direction:column;gap:0}
+  .c-name b{font-size:18px}
+  .amt{font-size:16px}
+  .c-note{margin:0}
+  .c-note .lbl{display:none}
+  .owners{margin:0}
+  .own{padding:8px 4px;font-size:15px}
+  .memos{margin:0}
+  .memo-toggle{display:none}
+  .memo-fields{display:flex;margin:0;gap:3px}
+  .memo input{padding:4px 8px;font-size:14px}
+  .no{min-width:0}
+  .memo span{width:34px;font-size:12px}
+}
+
+/* ---------- summary ---------- */
+.who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.who button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 6px;text-align:center}
+.who button .w{display:block;font-weight:800;font-size:17px}
+.who button .n{display:block;font-size:13px;color:var(--sub)}
+.who button .t{display:block;font-size:15px;font-weight:700;margin-top:2px}
+.who button.on.mom{border-color:var(--mom);background:var(--mom-bg)}
+.who button.on.dad{border-color:var(--dad);background:var(--dad-bg)}
+.who button.on.me {border-color:var(--me);background:var(--me-bg)}
+.who button.on.none{border-color:var(--ink);background:#ececf0}
+.who .mom .w{color:var(--mom)} .who .dad .w{color:var(--dad)} .who .me .w{color:var(--me)}
+.sumline{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:15px}
+.sumline b{font-size:18px}
+.check{display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap}
+.check input{width:20px;height:20px}
+.btn{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px}
+.srow{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.srow.done{opacity:.72}
+.thank{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--sub);flex:none;padding-top:2px}
+.thank input{width:26px;height:26px;accent-color:var(--me)}
+.s-main{flex:1;min-width:0}
+.s-main b{font-size:18px}
+.s-meta{font-size:14px;color:var(--sub);margin-top:2px;word-break:keep-all}
+.s-memos{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:14px}
+.s-memos .m.mom{color:var(--mom)} .s-memos .m.dad{color:var(--dad)} .s-memos .m.me{color:var(--me)}
+.repay-txt{margin-top:4px;font-size:14px;color:#5b3fa8;font-weight:600}
+.repay{display:none;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.repay.open{display:flex}
+.repay input{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.repay input[type=number]{width:90px}
+.repay input[data-f=repay_memo]{flex:1;min-width:180px}
+.repay-btn{flex:none;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fafafa;font-size:14px}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+.sheet{background:#fff;border-radius:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto;padding:18px}
+.sheet h2{margin:0 0 12px;font-size:19px}
+.field{display:block;margin-bottom:10px;font-size:14px;color:var(--sub)}
+.field input{display:block;width:100%;margin-top:4px;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:17px;color:var(--ink)}
+.row-btns{display:flex;gap:8px;margin-top:14px}
+.row-btns button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600}
+.row-btns .primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.row-btns .danger{color:var(--bad);border-color:#f3c3be;flex:none}
+#photoModal .sheet{max-width:980px;height:94vh;display:flex;flex-direction:column;padding:12px}
+.ph-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ph-head h2{margin:0;font-size:17px;flex:1}
+.ph-body{flex:1;overflow:auto;background:#222;border-radius:12px;text-align:center;-webkit-overflow-scrolling:touch}
+.ph-body img{width:100%;height:auto;display:block;margin:0 auto}
+.ph-body.zoom img{width:220%;max-width:none}
+.ph-msg{color:#ddd;padding:40px 10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:60;max-width:90vw}
+</style>
+</head>
+<body>
+
+<!-- ===================== 로그인 ===================== -->
+<section id="login" class="hidden">
+  <form id="loginForm" autocomplete="off">
+    <h1>축의금 장부</h1>
+    <p>가족 비밀번호를 넣어주세요.</p>
+    <input id="pwInput" type="password" inputmode="text" placeholder="비밀번호" autocomplete="current-password">
+    <button type="submit">들어가기</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</section>
+
+<!-- ===================== 앱 ===================== -->
+<section id="app" class="hidden">
+  <header>
+    <div class="hwrap">
+      <div class="hrow"><h1>축의금 장부</h1><span id="status"></span></div>
+      <nav class="tabs">
+        <button data-tab="sort" class="on">① 분류하기</button>
+        <button data-tab="sum">② 정리</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ① 분류하기 -->
+    <div id="tab-sort">
+      <div class="toolbar">
+        <input class="search" id="q1" type="search" placeholder="이름·비고·메모 검색">
+        <select id="pageSel"><option value="">모든 쪽</option></select>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="progress" id="progress"></p>
+      <div class="thead"><span>번호 · 원본</span><span>이름 · 금액</span><span>비고</span><span>누구 것? (눌러서 선택)</span><span>메모 (각자)</span></div>
+      <div class="list" id="sortList"></div>
+      <button class="add-btn" id="addBtn">+ 빠진 사람 추가</button>
+    </div>
+
+    <!-- ② 정리 -->
+    <div id="tab-sum" class="hidden">
+      <div class="who" id="who"></div>
+      <div class="toolbar">
+        <input class="search" id="q2" type="search" placeholder="이름 검색">
+        <select id="orderSel">
+          <option value="name">가나다순</option>
+          <option value="amount">금액 큰 순</option>
+          <option value="book">장부 순서</option>
+        </select>
+        <label class="check"><input type="checkbox" id="unthanked"> 감사 인사 안 한 사람만</label>
+        <button class="btn" id="csvBtn">엑셀(CSV) 받기</button>
+      </div>
+      <div class="sumline" id="sumline"></div>
+      <div class="list" id="sumList"></div>
+    </div>
+  </main>
+</section>
+
+<!-- 사진 보기 -->
+<div class="modal hidden" id="photoModal">
+  <div class="sheet">
+    <div class="ph-head">
+      <h2 id="phTitle"></h2>
+      <button class="btn" id="phZoom">🔍 확대</button>
+      <button class="btn" id="phClose">닫기</button>
+    </div>
+    <div class="ph-body" id="phBody"></div>
+  </div>
+</div>
+
+<!-- 고치기 / 추가 -->
+<div class="modal hidden" id="editModal">
+  <form class="sheet" id="editForm" autocomplete="off">
+    <h2 id="edTitle">고치기</h2>
+    <label class="field">이름<input id="edName" required></label>
+    <label class="field">금액 (만원)<input id="edAmount" type="number" inputmode="numeric" min="0" required></label>
+    <label class="field">장부 쪽 (예: 3, 모바일)<input id="edPage"></label>
+    <label class="field">비고<input id="edNote"></label>
+    <label class="check"><input type="checkbox" id="edUnsure"> 글씨 확인 필요</label>
+    <div class="row-btns">
+      <button type="button" class="danger" id="edDelete">삭제</button>
+      <button type="button" id="edCancel">취소</button>
+      <button type="submit" class="primary">저장</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script>
+/* =====================================================================
+   설정: Supabase 대시보드 > Project Settings > API 에서 복사해 넣으세요.
+   ===================================================================== */
+const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+const SUPABASE_KEY = 'YOUR-ANON-OR-PUBLISHABLE-KEY';
+/* ===================================================================== */
+
+const OWNERS = [['mom', '엄마'], ['dad', '아빠'], ['me', '태상']];
+const POLL_MS = 15000;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = n => (Number(n) || 0).toLocaleString('ko-KR') + '만';
+const norm = s => String(s || '').replace(/\s+/g, '');
+
+let PW = localStorage.getItem('gift_pw') || '';
+const rows = new Map();            // id -> row
+const pending = new Map();         // "id:field" -> seq (local edits not yet confirmed)
+const timers = new Map();          // "id:field" -> debounce timer
+let seq = 0, inflight = 0, lastError = '';
+const st = { tab: 'sort', filter: 'all', page: '', q: '', who: 'mom', order: 'name', unthanked: false, q2: '' };
+const openMemo = new Set(), openRepay = new Set();
+const photoCache = new Map();
+const sigs = new WeakMap();        // element -> rendered html
+let nameCount = new Map();
+
+/* ---------------- API ---------------- */
+async function rpc(fn, args) {
+  const h = { 'Content-Type': 'application/json', apikey: SUPABASE_KEY };
+  if (SUPABASE_KEY.startsWith('eyJ')) h.Authorization = 'Bearer ' + SUPABASE_KEY;
+  const res = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
+    method: 'POST', headers: h, body: JSON.stringify(args)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()).slice(0, 200));
+  return res.json();
+}
+
+function authFail(err) {
+  if (err === 'bad') { showLogin('비밀번호가 바뀌었어요. 다시 넣어주세요.'); return true; }
+  if (err === 'locked') { showLogin('너무 많이 틀려서 10분 동안 잠겼어요. 잠시 뒤에 다시 해주세요.'); return true; }
+  return false;
+}
+
+/* ---------------- helpers ---------------- */
+const ownerCount = r => OWNERS.reduce((n, [k]) => n + (r[k] ? 1 : 0), 0);
+const isConflict = r => ownerCount(r) > 1;
+const isNone = r => ownerCount(r) === 0;
+const isDup = r => (nameCount.get(norm(r.name)) || 0) > 1;
+const pageLabel = p => /^\d+$/.test(p) ? p + '쪽' : p;
+const photoKey = p => /^\d+$/.test(p) ? 'p' + p : (p === '모바일' ? 'mobile' : '');
+const hay = r => [r.name, r.note, r.c_mom, r.c_dad, r.c_me, r.repay_memo].join(' ').toLowerCase();
+function recount() {
+  nameCount = new Map();
+  for (const r of rows.values()) nameCount.set(norm(r.name), (nameCount.get(norm(r.name)) || 0) + 1);
+}
+function toast(msg, ms = 2400) {
+  const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), ms);
+}
+function setStatus() {
+  const s = $('#status');
+  if (lastError) { s.textContent = '⚠️ ' + lastError; s.className = 'err'; return; }
+  s.className = '';
+  s.textContent = inflight || timers.size ? '저장 중…' : '✓ 저장됨 · 자동 동기화';
+}
+
+/* ---------------- data sync ---------------- */
+function merge(list) {
+  const seen = new Set();
+  for (const s of list) {
+    seen.add(s.id);
+    const local = rows.get(s.id);
+    if (!local) { rows.set(s.id, { ...s }); continue; }
+    for (const f of Object.keys(s)) if (!pending.has(s.id + ':' + f)) local[f] = s[f];
+  }
+  for (const id of [...rows.keys()]) if (!seen.has(id)) rows.delete(id);
+  recount();
+}
+
+async function refresh(full) {
+  try {
+    const res = await rpc('list_gifts', { pw: PW });
+    if (!res.ok) { authFail(res.error); return false; }
+    merge(res.rows);
+    lastError = '';
+    full ? renderAll() : patchAll();
+    setStatus();
+    return true;
+  } catch (e) {
+    lastError = '연결 안 됨 (인터넷 확인)'; setStatus();
+    return false;
+  }
+}
+
+function setField(id, f, v, delay = 0) {
+  const r = rows.get(id); if (!r) return;
+  r[f] = v;
+  const key = id + ':' + f, my = ++seq;
+  pending.set(key, my);
+  clearTimeout(timers.get(key));
+  const go = () => { timers.delete(key); send(id, { [f]: v }, key, my); };
+  if (delay) timers.set(key, setTimeout(go, delay)); else go();
+  setStatus();
+}
+function flush(id, f) {
+  const key = id + ':' + f, t = timers.get(key);
+  if (!t) return;
+  clearTimeout(t); timers.delete(key);
+  const r = rows.get(id); if (!r) return;
+  send(id, { [f]: r[f] }, key, pending.get(key));
+}
+async function send(id, patch, key, my) {
+  inflight++; setStatus();
+  try {
+    const res = await rpc('update_gift', { pw: PW, gid: id, patch });
+    if (!res.ok) { if (!authFail(res.error)) toast('저장 실패: ' + res.error); return; }
+    if (pending.get(key) === my) pending.delete(key);
+    lastError = '';
+  } catch (e) {
+    lastError = '저장 실패 · 다시 시도 중';
+    setTimeout(() => { if (pending.get(key) === my) send(id, patch, key, my); }, 5000);
+  } finally { inflight--; setStatus(); }
+}
+
+/* ---------------- rendering: ① 분류하기 ---------------- */
+function cardHTML(r) {
+  const n = ownerCount(r);
+  const memoCount = [r.c_mom, r.c_dad, r.c_me].filter(Boolean).length;
+  const memoOpen = openMemo.has(r.id) || memoCount > 0;
+  const pk = photoKey(r.page);
+  return `<article class="card${n > 1 ? ' conflict' : ''}" data-id="${r.id}">
+  <div class="c-top">
+    <span class="no">${r.id}</span>
+    ${pk ? `<button class="pg" data-act="photo">📷 ${esc(pageLabel(r.page))}</button>` : `<span class="pg off">${esc(pageLabel(r.page))}</span>`}
+    ${r.unsure ? '<span class="badge warn">글씨 확인</span>' : ''}
+    ${isDup(r) ? '<span class="badge dup">같은 이름</span>' : ''}
+    ${n > 1 ? '<span class="badge bad">⚠️ 둘 이상</span>' : ''}
+    <button class="icon" data-act="edit" title="이름·금액 고치기" aria-label="고치기">✏️</button>
+  </div>
+  <div class="c-name"><b>${esc(r.name)}</b><span class="amt">${won(r.amount)}</span></div>
+  <div class="c-note"><span class="lbl">비고</span>${r.note ? esc(r.note) : '<span class="sub">-</span>'}</div>
+  <div class="owners">${OWNERS.map(([k, l]) => `<button class="own ${k}${r[k] ? ' on' : ''}" data-act="own" data-k="${k}" aria-pressed="${!!r[k]}">${l}</button>`).join('')}</div>
+  <div class="memos${memoOpen ? ' open' : ''}">
+    <button class="memo-toggle" data-act="memo">💬 메모 쓰기</button>
+    <div class="memo-fields">${OWNERS.map(([k, l]) => `<label class="memo ${k}"><span>${l}</span><input data-f="c_${k}" value="${esc(r['c_' + k])}" placeholder="${l} 메모"></label>`).join('')}</div>
+  </div>
+</article>`;
+}
+
+function sortRows() {
+  const q = st.q.trim().toLowerCase();
+  let list = [...rows.values()].filter(r => {
+    if (st.page && r.page !== st.page) return false;
+    if (st.filter === 'none' && !isNone(r)) return false;
+    if (st.filter === 'conflict' && !isConflict(r)) return false;
+    if (st.filter === 'unsure' && !r.unsure) return false;
+    if (st.filter === 'dup' && !isDup(r)) return false;
+    if (st.filter === 'memo' && !(r.c_mom || r.c_dad || r.c_me)) return false;
+    if (q && !hay(r).includes(q)) return false;
+    return true;
+  });
+  if (st.filter === 'dup') list.sort((a, b) => norm(a.name).localeCompare(norm(b.name), 'ko') || a.id - b.id);
+  else list.sort((a, b) => a.id - b.id);
+  return list;
+}
+
+function renderChips() {
+  const all = [...rows.values()];
+  const c = {
+    all: all.length, none: all.filter(isNone).length, conflict: all.filter(isConflict).length,
+    unsure: all.filter(r => r.unsure).length, dup: all.filter(isDup).length,
+    memo: all.filter(r => r.c_mom || r.c_dad || r.c_me).length
+  };
+  const defs = [['all', '전체'], ['none', '아직 안 정함'], ['conflict', '⚠️ 둘 이상 선택'], ['unsure', '글씨 확인'], ['dup', '같은 이름'], ['memo', '메모 있음']];
+  $('#chips').innerHTML = defs.map(([k, l]) => `<button class="chip${st.filter === k ? ' on' : ''}" data-filter="${k}">${l} <b>${c[k]}</b></button>`).join('');
+  const done = all.length - c.none;
+  $('#progress').innerHTML = `분류 끝난 것 <b>${done}</b> / ${all.length}건` + (c.conflict ? ` · <span style="color:var(--bad)">둘 이상 선택 ${c.conflict}건</span>` : '');
+}
+
+function renderPages() {
+  const sel = $('#pageSel'), cur = sel.value;
+  const pages = [...new Set([...rows.values()].map(r => r.page))].sort((a, b) => {
+    const na = /^\d+$/.test(a), nb = /^\d+$/.test(b);
+    if (na && nb) return a - b; if (na) return -1; if (nb) return 1; return a.localeCompare(b, 'ko');
+  });
+  sel.innerHTML = '<option value="">모든 쪽</option>' + pages.map(p => `<option value="${esc(p)}">${esc(pageLabel(p))}</option>`).join('');
+  sel.value = pages.includes(cur) ? cur : '';
+}
+
+function renderSort() {
+  renderChips(); renderPages();
+  const list = sortRows();
+  const box = $('#sortList');
+  box.innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">해당하는 사람이 없어요.</div>';
+  box.querySelectorAll('[data-id]').forEach(el => sigs.set(el, el.outerHTML));
+}
+
+/* ---------------- rendering: ② 정리 ---------------- */
+function inWho(r, w) { return w === 'none' ? isNone(r) : !!r[w]; }
+
+function renderWho() {
+  const all = [...rows.values()];
+  const defs = [...OWNERS, ['none', '미정']];
+  $('#who').innerHTML = defs.map(([k, l]) => {
+    const list = all.filter(r => inWho(r, k));
+    const tot = list.reduce((a, r) => a + (Number(r.amount) || 0), 0);
+    return `<button class="${k}${st.who === k ? ' on' : ''}" data-who="${k}"><span class="w">${l}</span><span class="n">${list.length}명</span><span class="t">${won(tot)}원</span></button>`;
+  }).join('');
+}
+
+function sumRows() {
+  const q = st.q2.trim().toLowerCase();
+  let list = [...rows.values()].filter(r => inWho(r, st.who) && (!st.unthanked || !r.thanked) && (!q || hay(r).includes(q)));
+  if (st.order === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'ko') || a.id - b.id);
+  else if (st.order === 'amount') list.sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'ko'));
+  else list.sort((a, b) => a.id - b.id);
+  return list;
+}
+
+function sumHTML(r) {
+  const memos = OWNERS.filter(([k]) => r['c_' + k]).map(([k, l]) => `<span class="m ${k}">${l}: ${esc(r['c_' + k])}</span>`).join('');
+  const others = OWNERS.filter(([k]) => r[k] && k !== st.who).map(([, l]) => l);
+  const ro = openRepay.has(r.id);
+  const hasRepay = r.repay_amount != null || r.repay_memo;
+  return `<div class="srow${r.thanked ? ' done' : ''}" data-id="${r.id}">
+  <label class="thank"><input type="checkbox" data-f="thanked"${r.thanked ? ' checked' : ''}><span>감사</span></label>
+  <div class="s-main">
+    <div><b>${esc(r.name)}</b> <span class="amt">${won(r.amount)}</span>
+      ${st.who !== 'none' && others.length ? `<span class="badge bad">${others.join('·')}도 선택</span>` : ''}
+      ${r.unsure ? '<span class="badge warn">글씨 확인</span>' : ''}</div>
+    <div class="s-meta">${esc(pageLabel(r.page))}${r.note ? ' · ' + esc(r.note) : ''}</div>
+    ${memos ? `<div class="s-memos">${memos}</div>` : ''}
+    ${hasRepay && !ro ? `<div class="repay-txt">↩ 갚음: ${r.repay_amount != null ? won(r.repay_amount) + ' ' : ''}${esc(r.repay_memo)}</div>` : ''}
+    <div class="repay${ro ? ' open' : ''}">
+      <label>갚은 금액 <input type="number" inputmode="numeric" min="0" data-f="repay_amount" value="${r.repay_amount ?? ''}"> 만원</label>
+      <input data-f="repay_memo" value="${esc(r.repay_memo)}" placeholder="날짜·행사 (예: 2027.3 아들 결혼식)">
+    </div>
+  </div>
+  <button class="repay-btn" data-act="repay">${ro ? '닫기' : '갚음 기록'}</button>
+</div>`;
+}
+
+function renderSumline(list) {
+  const tot = list.reduce((a, r) => a + (Number(r.amount) || 0), 0);
+  const thanked = list.filter(r => r.thanked).length;
+  const label = st.who === 'none' ? '미정' : OWNERS.find(([k]) => k === st.who)[1];
+  const conflict = st.who === 'none' ? 0 : list.filter(isConflict).length;
+  $('#sumline').innerHTML = `<b>${label}</b> · ${list.length}명 · 합계 <b>${won(tot)}원</b> · 감사 인사 ${thanked}/${list.length}` +
+    (conflict ? ` · <span style="color:var(--bad)">다른 사람과 겹친 ${conflict}건 포함</span>` : '') +
+    (st.unthanked || st.q2 ? ' <span class="sub">(필터 적용 중)</span>' : '');
+}
+
+function renderSum() {
+  renderWho();
+  const list = sumRows();
+  renderSumline(list);
+  const box = $('#sumList');
+  box.innerHTML = list.length ? list.map(sumHTML).join('') : '<div class="empty">해당하는 사람이 없어요.</div>';
+  box.querySelectorAll('[data-id]').forEach(el => sigs.set(el, el.outerHTML));
+}
+
+/* ---------------- render orchestration ---------------- */
+function renderAll() { st.tab === 'sort' ? renderSort() : renderSum(); }
+
+// Update cards in place (keeps scroll position and whatever is being typed)
+function patchAll() {
+  const isSort = st.tab === 'sort';
+  const box = isSort ? $('#sortList') : $('#sumList');
+  const fn = isSort ? cardHTML : sumHTML;
+  box.querySelectorAll('[data-id]').forEach(el => {
+    const r = rows.get(+el.dataset.id);
+    if (!r) { el.remove(); return; }
+    const html = fn(r);
+    if (sigs.get(el) === html) return;
+    if (el.contains(document.activeElement)) {
+      // only refresh the parts that are not being edited
+      el.querySelectorAll('input[data-f]').forEach(inp => {
+        if (inp === document.activeElement) return;
+        const v = r[inp.dataset.f];
+        if (inp.type === 'checkbox') inp.checked = !!v; else inp.value = v ?? '';
+      });
+      el.querySelectorAll('.own').forEach(b => { const on = !!r[b.dataset.k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      el.classList.toggle('conflict', isSort && isConflict(r));
+      return;
+    }
+    const tmp = document.createElement('div'); tmp.innerHTML = html;
+    const nel = tmp.firstElementChild; el.replaceWith(nel); sigs.set(nel, nel.outerHTML);
+  });
+  if (isSort) renderChips(); else { renderWho(); renderSumline(sumRows()); }
+}
+
+function patchOne(id) {
+  const box = st.tab === 'sort' ? $('#sortList') : $('#sumList');
+  const el = box.querySelector(`[data-id="${id}"]`);
+  const r = rows.get(id);
+  if (!el || !r) return;
+  const html = (st.tab === 'sort' ? cardHTML : sumHTML)(r);
+  const tmp = document.createElement('div'); tmp.innerHTML = html;
+  const nel = tmp.firstElementChild; el.replaceWith(nel); sigs.set(nel, nel.outerHTML);
+  if (st.tab === 'sort') renderChips(); else { renderWho(); renderSumline(sumRows()); }
+}
+
+/* ---------------- events ---------------- */
+function rowIdOf(el) { const c = el.closest('[data-id]'); return c ? +c.dataset.id : null; }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act],[data-filter],[data-who],[data-tab]');
+  if (!b) return;
+  if (b.dataset.tab) {
+    st.tab = b.dataset.tab;
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $('#tab-sort').classList.toggle('hidden', st.tab !== 'sort');
+    $('#tab-sum').classList.toggle('hidden', st.tab !== 'sum');
+    renderAll(); window.scrollTo(0, 0); return;
+  }
+  if (b.dataset.filter) { st.filter = b.dataset.filter; renderSort(); return; }
+  if (b.dataset.who) { st.who = b.dataset.who; renderSum(); return; }
+  const id = rowIdOf(b), r = rows.get(id);
+  if (!r) return;
+  switch (b.dataset.act) {
+    case 'own': setField(id, b.dataset.k, !r[b.dataset.k]); patchOne(id); break;
+    case 'memo': openMemo.add(id); patchOne(id); document.querySelector(`[data-id="${id}"] .memo input`)?.focus(); break;
+    case 'photo': openPhoto(r); break;
+    case 'edit': openEdit(r); break;
+    case 'repay':
+      openRepay.has(id) ? openRepay.delete(id) : openRepay.add(id);
+      patchOne(id);
+      if (openRepay.has(id)) document.querySelector(`[data-id="${id}"] .repay input`)?.focus();
+      break;
+  }
+});
+
+document.addEventListener('input', e => {
+  const inp = e.target.closest('input[data-f]'); if (!inp) return;
+  const id = rowIdOf(inp); if (id == null) return;
+  const f = inp.dataset.f;
+  if (inp.type === 'checkbox') { setField(id, f, inp.checked); patchOne(id); return; }
+  if (f === 'repay_amount') { const v = inp.value.trim(); setField(id, f, v === '' ? null : Math.max(0, parseInt(v, 10) || 0), 800); return; }
+  setField(id, f, inp.value, 800);
+});
+document.addEventListener('focusout', e => {
+  const inp = e.target.closest && e.target.closest('input[data-f]'); if (!inp) return;
+  const id = rowIdOf(inp); if (id == null) return;
+  flush(id, inp.dataset.f);
+  if (st.tab === 'sort') renderChips(); else { renderWho(); renderSumline(sumRows()); }
+});
+
+$('#q1').addEventListener('input', e => { st.q = e.target.value; renderSort(); });
+$('#q2').addEventListener('input', e => { st.q2 = e.target.value; renderSum(); });
+$('#pageSel').addEventListener('change', e => { st.page = e.target.value; renderSort(); });
+$('#orderSel').addEventListener('change', e => { st.order = e.target.value; renderSum(); });
+$('#unthanked').addEventListener('change', e => { st.unthanked = e.target.checked; renderSum(); });
+$('#csvBtn').addEventListener('click', downloadCsv);
+$('#addBtn').addEventListener('click', () => openEdit(null));
+
+/* ---------------- photo modal ---------------- */
+async function openPhoto(r) {
+  const k = photoKey(r.page);
+  $('#phTitle').textContent = `${pageLabel(r.page)} 원본 · ${r.name} ${won(r.amount)}`;
+  const body = $('#phBody'); body.classList.remove('zoom'); $('#phZoom').textContent = '🔍 확대';
+  $('#photoModal').classList.remove('hidden');
+  let d = photoCache.get(k);
+  if (!d) {
+    body.innerHTML = '<div class="ph-msg">사진 불러오는 중…</div>';
+    try {
+      const res = await rpc('get_photo', { pw: PW, pg: k });
+      if (!res.ok) { if (authFail(res.error)) return closeModals(); body.innerHTML = `<div class="ph-msg">${res.error === 'no_photo' ? '이 쪽 사진이 아직 안 올라갔어요.' : '사진을 못 불러왔어요.'}</div>`; return; }
+      d = res.data; photoCache.set(k, d);
+    } catch { body.innerHTML = '<div class="ph-msg">인터넷 연결을 확인해주세요.</div>'; return; }
+  }
+  body.innerHTML = `<img alt="${esc(pageLabel(r.page))} 원본 사진" src="${d}">`;
+}
+$('#phZoom').addEventListener('click', () => {
+  const z = $('#phBody').classList.toggle('zoom');
+  $('#phZoom').textContent = z ? '↩ 원래 크기' : '🔍 확대';
+});
+$('#phClose').addEventListener('click', closeModals);
+
+/* ---------------- edit / add modal ---------------- */
+let editing = null; // row id or 'new'
+function openEdit(r) {
+  editing = r ? r.id : 'new';
+  $('#edTitle').textContent = r ? `${r.id}번 고치기` : '빠진 사람 추가';
+  $('#edName').value = r ? r.name : '';
+  $('#edAmount').value = r ? r.amount : '';
+  $('#edPage').value = r ? r.page : '추가';
+  $('#edNote').value = r ? r.note : '';
+  $('#edUnsure').checked = r ? !!r.unsure : false;
+  $('#edDelete').classList.toggle('hidden', !r);
+  $('#editModal').classList.remove('hidden');
+  setTimeout(() => $('#edName').focus(), 50);
+}
+$('#editForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('#edName').value.trim(), amount = parseInt($('#edAmount').value, 10) || 0;
+  const page = $('#edPage').value.trim() || '추가', note = $('#edNote').value.trim(), unsure = $('#edUnsure').checked;
+  if (!name) return;
+  try {
+    if (editing === 'new') {
+      const res = await rpc('add_gift', { pw: PW, pg: page, nm: name, amt: amount, nt: note });
+      if (!res.ok) { authFail(res.error) || toast('추가 실패'); return; }
+      if (unsure) await rpc('update_gift', { pw: PW, gid: res.row.id, patch: { unsure: true } });
+      toast(`${name} 추가했어요 (${res.row.id}번)`);
+    } else {
+      const res = await rpc('update_gift', { pw: PW, gid: editing, patch: { name, amount, page, note, unsure } });
+      if (!res.ok) { authFail(res.error) || toast('저장 실패'); return; }
+      toast('고쳤어요');
+    }
+    closeModals();
+    await refresh(true);
+  } catch { toast('인터넷 연결을 확인해주세요'); }
+});
+$('#edDelete').addEventListener('click', async () => {
+  const r = rows.get(editing); if (!r) return;
+  if (!confirm(`${r.name} ${won(r.amount)} 줄을 정말 지울까요?\n지우면 되돌릴 수 없어요.`)) return;
+  try {
+    const res = await rpc('delete_gift', { pw: PW, gid: r.id });
+    if (!res.ok) { authFail(res.error) || toast('삭제 실패'); return; }
+    toast('지웠어요'); closeModals(); await refresh(true);
+  } catch { toast('인터넷 연결을 확인해주세요'); }
+});
+$('#edCancel').addEventListener('click', closeModals);
+
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden')); }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+
+/* ---------------- CSV ---------------- */
+function downloadCsv() {
+  const list = sumRows();
+  const label = st.who === 'none' ? '미정' : OWNERS.find(([k]) => k === st.who)[1];
+  const head = ['번호', '쪽', '이름', '금액(만원)', '비고', '분류', '감사인사', '갚은금액(만원)', '갚은메모', '엄마메모', '아빠메모', '태상메모'];
+  const cell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [head, ...list.map(r => [r.id, pageLabel(r.page), r.name, r.amount, r.note,
+    OWNERS.filter(([k]) => r[k]).map(([, l]) => l).join('+') || '미정', r.thanked ? 'O' : '', r.repay_amount ?? '', r.repay_memo, r.c_mom, r.c_dad, r.c_me])];
+  const csv = '\uFEFF' + lines.map(l => l.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `축의금_${label}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------------- login / boot ---------------- */
+function showLogin(msg) {
+  PW = ''; localStorage.removeItem('gift_pw');
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  $('#loginErr').textContent = msg || '';
+  setTimeout(() => $('#pwInput').focus(), 50);
+}
+function showApp() { $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); }
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('#pwInput').value;
+  if (!pw) return;
+  $('#loginErr').textContent = '확인 중…';
+  try {
+    const res = await rpc('login', { pw });
+    if (!res.ok) { $('#loginErr').textContent = res.error === 'locked' ? '너무 많이 틀려서 10분 동안 잠겼어요.' : '비밀번호가 달라요.'; return; }
+    PW = pw; localStorage.setItem('gift_pw', pw); $('#pwInput').value = '';
+    showApp(); await refresh(true);
+  } catch { $('#loginErr').textContent = '서버에 연결할 수 없어요. 인터넷을 확인해주세요.'; }
+});
+
+async function boot() {
+  if (SUPABASE_URL.includes('YOUR-PROJECT')) {
+    document.body.innerHTML = '<div class="empty" style="padding:60px 20px">아직 설정이 안 됐어요.<br>index.html 아래쪽의 SUPABASE_URL 과 SUPABASE_KEY 를 넣어주세요.</div>';
+    return;
+  }
+  if (!PW) return showLogin();
+  showApp();
+  const ok = await refresh(true);
+  if (!ok && !$('#app').classList.contains('hidden') && rows.size === 0) {
+    $('#sortList').innerHTML = '<div class="empty">서버에 연결할 수 없어요. 인터넷을 확인하고 새로고침해주세요.</div>';
+  }
+}
+setInterval(() => {
+  if (!document.hidden && PW && inflight === 0 && timers.size === 0 && $('#editModal').classList.contains('hidden')) refresh(false);
+}, POLL_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && PW) refresh(false); });
+boot();
+</script>
+</body>
+</html>
