@@ -383,6 +383,7 @@ const SUPABASE_KEY = 'sb_publishable_EeuRi3PQzsFv17uj0e-wpw_mxAA8zv4';
 
 const OWNERS = [['mom', '엄마'], ['dad', '아빠'], ['me', '태상']];
 const POLL_MS = 15000;
+const APP_VERSION = '2026-12-20.6'; // 배포할 때 version.txt 와 같이 올림
 const SIZES = [20, 50, 100, 0]; // 0 = 전체
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -872,6 +873,7 @@ $('#phClose').addEventListener('click', closeModals);
 
 /* ---------------- edit / add modal ---------------- */
 let editing = null; // row id or 'new'
+let editOrig = null; // 수정 창을 열 때의 값. 저장할 땐 바뀐 칸만 보냄
 function openEdit(r) {
   editing = r ? r.id : 'new';
   $('#edTitle').textContent = r ? `#${r.id} ${r.name} 수정` : '사람 추가';
@@ -880,6 +882,7 @@ function openEdit(r) {
   $('#edPage').value = r ? r.page : '추가';
   $('#edNote').value = r ? r.note : '';
   $('#edUnsure').checked = r ? !!r.unsure : false;
+  editOrig = r ? { name: r.name, amount: r.amount, page: r.page, note: r.note || '', unsure: !!r.unsure } : null;
   $('#edDelete').classList.toggle('hidden', !r);
   $('#editModal').classList.remove('hidden');
   setTimeout(() => $('#edName').focus(), 50);
@@ -899,9 +902,13 @@ $('#editForm').addEventListener('submit', async e => {
       // 방금 추가한 사람이 바로 보이게
       st.filter = 'all'; st.page = ''; st.q = name; st.p1 = 1; $('#q1').value = name;
     } else {
-      const res = await rpc('update_gift', { pw: PW, gid: editing, patch: { name, amount, page, note, unsure } });
+      // 바꾼 칸만 보냄: 손대지 않은 이름·금액이 이 화면의 옛 값으로 덮이지 않게
+      const now = { name, amount, page, note, unsure }, patch = {};
+      for (const k of Object.keys(now)) if (!editOrig || now[k] !== editOrig[k]) patch[k] = now[k];
+      if (!Object.keys(patch).length) { writeEpoch++; closeModals(); return; }
+      const res = await rpc('update_gift', { pw: PW, gid: editing, patch });
       if (!res.ok) { authFail(res.error) || toast('저장 실패'); return; }
-      const r = rows.get(editing); if (r) Object.assign(r, { name, amount, page, note, unsure });
+      const r = rows.get(editing); if (r) Object.assign(r, patch);
       recount();
       toast('수정했어요');
     }
@@ -979,7 +986,20 @@ async function boot() {
 setInterval(() => {
   if (!document.hidden && PW && inflight === 0 && timers.size === 0 && $('#editModal').classList.contains('hidden')) refresh(false);
 }, POLL_MS);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && PW) refresh(false); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && PW) { refresh(false); checkVersion(); } });
+
+// 새 버전이 올라오면 입력 중이 아닐 때 알아서 새로고침 (옛 화면이 남아 옛 값을 저장하는 일 방지)
+async function checkVersion() {
+  try {
+    const v = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
+    if (!v || v === APP_VERSION) return;
+    const busy = inflight || timers.size || !$('#editModal').classList.contains('hidden') || document.querySelector('.editing') ||
+      (document.activeElement && document.activeElement.matches('input, select, textarea'));
+    if (busy) { setTimeout(checkVersion, 5000); return; }
+    location.reload();
+  } catch { }
+}
+setInterval(checkVersion, 60000);
 boot();
 </script>
 </body>
